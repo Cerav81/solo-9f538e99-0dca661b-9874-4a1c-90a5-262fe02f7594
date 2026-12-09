@@ -1,18 +1,100 @@
-Yosys synthesis latch audit
-date: 2026-12-08T19:48:06Z
-yosys: Yosys 0.23 (git sha1 7ce5011c24b)
-log: build/synth.log
+[synth] using yosys
+Yosys 0.71+ (git sha1 f99e90aa6-dirty, Release, GNU /home/conda/feedstock_root/build_artifacts/bld/rattler-build_yosys_h51a3fdd_1796422385/build_env/bin/x86_64-conda-linux-gnu-c++ 15.3.0) [github.com/conda-forge/yosys-feedstock at main]
+
+=== synthesis target: nor_flash_ctrl (synth/nor_ctrl.ys) ===
+module: nor_flash_ctrl
+log: build/synth_nor_flash_ctrl.log
 netlist: build/nor_flash_ctrl_synth.v
-latch matches in full log (incl. 'No latch inferred' notes): 0
 latch cells in final stat block: 0
 latch matches in synthesized netlist: 0
-check pass: Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. 
-RESULT: PASS - no latches inferred; controller is fully synchronous.
+check pass: Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. 
+RESULT[nor_flash_ctrl]: PASS - no latches inferred; controller is fully synchronous.
 
 --- cell statistics ---
-   Number of wires:                314
-   Number of public wires:          40
-   Number of cells:                401
-   Number of wires:                314
-   Number of public wires:          40
-   Number of cells:                401
+      290 wires
+       43 public wires
+      376 cells
+       16   $_ANDNOT_
+       68   $_AND_
+        8   $_DFFE_PP_
+        7   $_DFF_P_
+       26   $_MUX_
+       33   $_NAND_
+       22   $_NOR_
+       25   $_NOT_
+        6   $_ORNOT_
+       43   $_OR_
+       24   $_SDFFCE_PN0P_
+       45   $_SDFFE_PP0P_
+       15   $_SDFF_PP0_
+        9   $_XNOR_
+       29   $_XOR_
+      290 wires
+       43 public wires
+      376 cells
+       16   $_ANDNOT_
+       68   $_AND_
+        8   $_DFFE_PP_
+        7   $_DFF_P_
+       26   $_MUX_
+       33   $_NAND_
+       22   $_NOR_
+       25   $_NOT_
+        6   $_ORNOT_
+       43   $_OR_
+       24   $_SDFFCE_PN0P_
+       45   $_SDFFE_PP0P_
+       15   $_SDFF_PP0_
+        9   $_XNOR_
+       29   $_XOR_
+
+=== synthesis target: voice_update_ctrl (synth/voice_update.ys) ===
+module: voice_update_ctrl
+log: build/synth_voice_update_ctrl.log
+netlist: build/voice_update_ctrl_synth.v
+latch cells in final stat block: 0
+latch matches in synthesized netlist: 0
+check pass: Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. 
+RESULT[voice_update_ctrl]: PASS - no latches inferred; controller is fully synchronous.
+
+--- cell statistics ---
+      418 wires
+       57 public wires
+      576 cells
+       20   $_ANDNOT_
+      144   $_AND_
+        8   $_DFFE_PP_
+       49   $_MUX_
+       30   $_NAND_
+       27   $_NOR_
+       37   $_NOT_
+       11   $_ORNOT_
+       46   $_OR_
+       24   $_SDFFCE_PN0P_
+        7   $_SDFFCE_PP0P_
+       76   $_SDFFE_PP0P_
+       25   $_SDFFE_PP1P_
+       17   $_SDFF_PP0_
+       12   $_XNOR_
+       43   $_XOR_
+      418 wires
+       57 public wires
+      576 cells
+       20   $_ANDNOT_
+      144   $_AND_
+        8   $_DFFE_PP_
+       49   $_MUX_
+       30   $_NAND_
+       27   $_NOR_
+       37   $_NOT_
+       11   $_ORNOT_
+       46   $_OR_
+       24   $_SDFFCE_PN0P_
+        7   $_SDFFCE_PP0P_
+       76   $_SDFFE_PP0P_
+       25   $_SDFFE_PP1P_
+       17   $_SDFF_PP0_
+       12   $_XNOR_
+       43   $_XOR_
+
+OVERALL RESULT: PASS - both controllers synthesize with 0 latches.

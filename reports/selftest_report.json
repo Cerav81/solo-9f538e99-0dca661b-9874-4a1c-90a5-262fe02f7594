@@ -1,7 +1,7 @@
 {
   "headline": {
     "suite": "headline",
-    "elapsed_s": 1.48,
+    "elapsed_s": 1.47,
     "all_passed": true,
     "cases": [
       {
@@ -89,7 +89,7 @@
   },
   "matrix": {
     "suite": "matrix",
-    "elapsed_s": 20.15,
+    "elapsed_s": 20.06,
     "total_cases": 41,
     "failed_cases": [],
     "all_passed": true,

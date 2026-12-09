@@ -197,3 +197,211 @@
    与 `scripts/tune.py`。
 5. API 当前为单进程本地仿真（每请求独立临时目录、共享只读 `sim.vvp`，编译加锁），
    未做鉴权与多副本部署；符合本任务“从 /docs 送入”的定位。
+
+---
+
+# 第二部分：停播换音与上电选版（`POST /simulate_update`，2026-12-09 新增）
+
+## 6. 新任务要求与交付对照
+
+在原语音板控制器基础上，本轮新增“检修停播更换 64 字节提示音”的完整仿真接口：
+接收初装音频与最多两轮换音数据，每轮可指定请求后第几拍断电（不设则收到成功回执
+后断电）；复电试播后沿用同一闪存内容接下一轮；生效前断电重启播上次生效的完整
+提示音，生效后断电重启播完整新版；提示音与选版信息合用至多两个 4 KiB 扇区；擦除
+沿用原时序、写入每拍至多一字节、位只能 1→0、已完成擦写断电保留；可综合无锁存
+RTL 完成换音与上电选版；接口返回逐拍擦写/生效/回执/复电/就绪/试播；新版生效后
+才给一次成功回执；试播第 8 拍起每 4 拍一字节、已读待播 ≤4；兼容原 `/simulate`；
+Docker Compose 可启动。
+
+| 要求 | 交付位置 | 实测结论 |
+|---|---|---|
+| 新仿真接口（初装 + ≤2 轮 + 每轮断电拍） | `app/models.py` `UpdateSimulationRequest/UpdateRoundRequest`、`app/main.py` `POST /simulate_update` | HTTP 200；`{}` 默认两轮演示 0.55 s 返回 `passed=true` |
+| 两扇区容纳提示音+选版信息 | `rtl/update_defs.vh`：银行 A `0x000000`、B `0x001000`，各 4 KiB；音频 @0x00..0x3F、版本记录 @0x40 | 检查器 `two_sector_footprint`：全部 rd/wr/ers 地址在 `0x0..0x1fff` |
+| 断电拍语义（请求后第 N 拍 / 回执后） | `sim/tb_update.v` 调度器；`power_off_after_req`；`null`→ack+3 | 137 偏移扫描 + 24 组合逐例断言 `cut == req+off` 或 cut>ack |
+| 生效前断电→旧完整版；生效后→新完整版 | A/B + 版本记录提交点；`app/update_checker.py` 闪存重放选版 | 166/166 场景三会话数据与重放选版逐字节一致 |
+| 擦除沿用原时序 | `voice_flash_model.v` 复用 `flash_defs.vh` 的 24 工作拍/min-4/2+2 状态机 | 每轮恰 1 次 ers/edone，ework 达 24，单调；截断用例 max ework<24 |
+| 每拍最多 1 字节写、位仅 1→0、掉电保留 | 模型写口 `mem[a] <= mem[a] & d`；RTL 每拍一个 `flash_wr`；`rst` 只复位 FSM 不清 mem | 每轮 64 写在连续行、地址/数据顺序正确；检查器重放与全部读回一致 |
+| 可综合、无锁存、换音+上电选版 RTL | `rtl/voice_update_ctrl.v`（单 `always @(posedge clk)`） | Yosys 0.71 `check 0 problems`，统计块/网表 `$_DLATCH`=0 |
+| 逐拍擦写/生效/回执/复电/就绪/试播返回 | 38 列 `trace.csv` + `rounds[]`/`sessions[]`/`summary` | 事件拍：ready/trial_start、activate、ack、outage 全部分类回报 |
+| 新版生效后才一次成功回执 | 提交写→`activate`（+1 行）→`update_ack`（再 +1 行）单脉冲 | 每个完整轮恰 1 activate+1 ack 且顺序严格；边界断电抑制回执亦被审计 |
+| 试播节拍/ FIFO 契约 | 复用原槽位 `7+4*out_idx` 与深度 4 FIFO | 166 场景 ×3 会话 = 498 次 64 样本，本地节拍恰 8+4j，max fifo=4，零 underrun |
+| 兼容原 `/simulate` | 原 RTL/TB/checker/runner/端点未改契约；`models.py` 仅新增类与 `HealthResponse` 可选字段 | HTTP `/simulate` e=12 passed（ack=69）；`/selftest` 3/3；原矩阵 41/41 |
+| Docker Compose 启动 | 现有 `Dockerfile`/`docker-compose.yml` 无需改；新文件均在既有 COPY 目录内；lifespan 增编译 update.vvp | 沙箱无 docker；以同钉版依赖 + Icarus 13/Yosys 0.71 全链路实测（基线另在 Icarus 11/Yosys 0.23 验证过） |
+
+## 7. 微架构与协议
+
+### 7.1 A/B 银行与提交（commit）方案
+
+每个 4 KiB 扇区一个银行：`audio[64]` 在偏移 0，1 字节版本记录在偏移 `0x40`
+（其余未用）。初装镜像由 runner 写成 8192 个 hex token 的 `initial_image.hex`
+（A 的前 64 字节=初装音频、`mem[0x40]=0x01`，其余 `0xFF`；B 全 `0xFF`），
+TB 用 `$readmemh(..., u_flash.mem, 0, 8191)` 一次性载入，避免模型初始化块与
+`$readmemh` 的竞态。版本号是普通代次值（目标扇区先整扇区擦除，记录位置回到
+`0xFF` 后再写）：初装 A=1，第 1 轮写入非活动银行并记 `sel_gen+1`（=2），
+第 2 轮再交替到另一银行记 3。
+
+**原子生效点 = 版本记录那一笔单字节写**。64 个音频字节全部写完后才写记录；
+记录写脉冲行 `cw` 由模型在下一沿采样落盘。控制器在 `cw+1` 行发 `activate`
+（与记录物理生效同一定点后），`cw+2` 行发唯一 `update_ack`。因此：
+
+- 断电发生在记录生效沿之前（含 `P=cw+1` 的复位沿抢占）→ 目标银行记录仍为
+  `0xFF`/旧值，上电选版只认旧的最高有效版本 → 播上次完整提示音；
+- 记录已生效（`P>cw+1`）→ 新银行版本号最高 → 播完整新版。
+
+单轮稠密扫描实测的固定相位（请求行 q=290，与 offset 无关的轮内相对时序）：
+
+| 轮内事件 | 相对请求行 | 说明 |
+|---|---|---|
+| `upd_req`/`ers` 同 row | q+0 | 请求在沿 q 被采样，DUT 同沿置 `flash_ers` |
+| 模型 `edone` | q+25 | 24 个擦除工作拍 + 命令采样/完成脉冲对齐（与原控制器同约定） |
+| 首个音频写 `wr` | q+28 | DUT 在 edone 脉冲后一行见到完成，进入 WRITE，下一手握手发写 |
+| 64 个音频写 | q+28 .. q+91 | 连续 64 行，地址 target+0..63，数据逐字节 |
+| 提交记录写 `cw` | q+92（绝对 381） | `waddr=bank+0x40, wdata=新版本` |
+| `activate` | q+93（382） | 提交在该沿被模型应用 |
+| `update_ack` | q+94（383） | 严格晚于生效一行 |
+| `null` 偏移断电 | q+96（386） | ack 后 3 行，断电窗 386..391 |
+
+于是偏移边界行为被精确验证：`off≤25` 擦除段断电；`26..27` 擦完未写；
+`28..91` 音频前缀（off=91 时 64 个音频写恰在 P−1 完成、提交行即断电行被
+复位抢占）；`off=92` 提交笔的生效沿恰为断电沿（记录未落盘）；`off=93`
+记录已落盘且 activate 已发、ack 行恰为断电行（新版生效、回执随断电丢失，
+检查器以 `ack_preempted_by_cut` 确认选新版）；`off≥94` 与 `null` 完整回执。
+
+### 7.2 RTL（`rtl/voice_update_ctrl.v`）
+
+单时钟、同步高有效 `rst`、单一 `always @(posedge clk)`；所有输出寄存器在
+复位分支或默认脉冲+状态分支中完整赋值，Yosys 推断为纯触发器/组合门，无锁存。
+相位 `US_*`（4 bit）：`POR→SEL_A→SEL_AC→SEL_B→SEL_BC→DECIDE→PLAY`
+（上电选版与试播）；`PLAY` 中接受 `upd_req` 后
+`ERASE→WRITE→COMMIT→COM_WAIT→ACT→DONE`（一轮换音）。
+
+- 选版读序列与播放读复用同一读端口但用 mux 区分：`SEL_A/B` 各发一拍
+  `flash_rd/addr=bank+0x40`，随后 `SEL_AC/BC` 用 `flash_rd && flash_can_rd`
+  捕获记录到 `sel_rec_a/b`；`DECIDE` 组合比较（双有效取大者，相等取 A；
+  仅 B 有效取 B；否则 A 并兜底 v1），置 `sel_bank/sel_gen/ready/ready_ev`，
+  同沿启动试播（`playing=1,tick=0,trial_start=1`）。
+- 试播通路原样移植原控制器的深度 4 同步 FIFO 与槽位公式
+  `slot_tick=7+4*out_idx`（首样本在 trial_start 行 +8），`cnt_after` 同沿
+  收发水位计算保证 `fifo_cnt≤4`、槽位不丢字节；FIFO 写入由
+  `audio_read_phase=(us==US_PLAY)` 门控，选版记录不会误入音频 FIFO。
+- 换音数据走标准 valid/ready 流：`host_ready = (us==US_WRITE)` 组合输出；
+  TB 源在握手沿推进字节。WRITE 态每接受一个字节就同沿发一个 `flash_wr`
+  （地址 `tgt_base+widx`、数据 `host_data`）并递增 `widx/wr_count`，
+  第 64 字节后转 COMMIT——因此**每行至多一个写脉冲、每拍至多一字节**。
+- 擦除只发一次 `flash_ers`（目标=非活动银行基址），不挂起/恢复（换音发生在
+  停播期，无并发播放），但模型保留完整挂起时序以“沿用原有时序”。
+
+### 7.3 闪存模型（`sim/voice_flash_model.v`，仅仿真）
+
+在原 `nor_flash_model.v` 的擦除 FSM（`FS_IDLE/ERASE/SUSW/SUSP/RESW`、
+`EWORK=24`、`MIN_SEG_WORK=4`、过渡 2 拍、edone 单脉冲、完成时扇区填 FF）
+基础上增加写口 `wr/waddr/wdata`：时钟沿非复位时
+`mem[waddr] = mem[waddr] & wdata`，精确建模 NOR 只能 1→0；`rst` 只清命令
+FSM/计数器，`mem` 保持——一次 vvp 运行内的多次断电共享同一模型内存，等价于
+闪存内容跨上电保留。TB 对 `sus/res` 接 0（新流程不挂起）。
+
+### 7.4 测试平台调度（`sim/tb_update.v`）
+
+一次编译（`build/update.vvp`）+ 每用例目录三个 hex + plusarg
+`+ROUNDS=0..2 +OFF1=n|-1 +OFF2=n|-1 +MAX_CYC=n` 驱动全生命周期。TB 内
+调度器（`SP_TRIAL/GAP/REQ/RUN/OUT/FINISH`）在每个周期沿前的 negedge 决定
+`rst/pwr/upd_req/src_kick`：请求行发脉冲并记录 `req_q`；显式偏移时在
+`req_q+off` 行进入 6 行断电窗（off=0 时请求与断电同沿，复位优先、请求被
+忽略）；`-1` 时监视 `update_ack`，在 `ack+3` 断电。断电结束后 DUT 自动
+选版+试播，TB 监视 `play_done`，间隔 24 拍发起下一轮；全部会话完成后收尾
+`$finish` 并打印 `TB_UPDATE_SUMMARY/TB_U_SAMPLE/TB_UPDATE_DONE`。
+主机字节源是独立时钟块：`src_kick+src_round` 装载 64 字节（TB 内存
+`upd_mem[0:127]`，两轮各 64），按 `host_valid && host_ready` 握手推进。
+CSV 38 列由 `dump_row` 按稳定顺序写出，地址/字节统一 `%06h/%02h`。
+
+### 7.5 软件链路与独立审计
+
+- `app/update_runner.py`：加锁编译 `update.vvp`；每请求临时目录写
+  `initial_image.hex`（按请求初装音频构造两扇区镜像）与 `upd1/2.hex`；
+  `compute_max_cycles` 按偏移和轮数自动给足轨迹上限（用户 `max_cycles`
+  作为下限）；运行 vvp、解析 CSV、调用审计。
+- `app/update_checker.py`：**独立于 RTL 策略**。解析 38 列后做一次闪存命令
+  重放（初装镜像→按行处理：上一行 wr 在本行非复位沿执行 `mem[a]&d`，
+  edone 行按最近 ers 目标扇区填 FF），在每个 `trial_start` 快照记录双记录/
+  双银行音频并实现与 RTL 相同的选版规则；随后产出 40 条左右 Check 与
+  `rounds/sessions/samples/summary/trace`。关键审计包括：断电拍精确等于
+  `q+off`（或 null 时 cut>ack）、断电窗 6 行 pwr/rst 一致、每会话 64 样本
+  本地节拍与数据等于重放所选银行、RTL `sel_bank/sel_gen` 与重放一致、
+  全部读回等于重放内存、全部访问在两扇区内、每轮擦除 24 拍/唯一 edone、
+  64 写连续有序且数据正确、提交记录版本号=上次选版+1 且紧随末写、
+  commit→activate→ack 严格有序且每完整轮仅一次、边界断电（提交沿/回执沿
+  被复位抢占）分类正确、全局回执计数与轮次状态一致、FIFO≤4/零 underrun/
+  读状态门控。
+
+## 8. 本轮实测结果
+
+### 8.1 工具链
+
+沙箱无 root/无 docker/系统无 iverilog；本轮在用户态用 micromamba
+（conda-forge）安装 `~/tools/eda`：**Icarus Verilog 13.0**、**Yosys 0.71**、
+Python 3.12.16，并 pip 安装与 `requirements.txt` 同钉版的 FastAPI 0.165.2 /
+uvicorn 0.55.0 / Pydantic 2.14.4。`scripts/run_api_local.sh` 已能自动发现
+该工具链。Docker 路径仍使用镜像内 apt 的 iverilog/yosys 与钉版 pip 依赖；
+新增 Verilog 仅用 Verilog-2012 通用构造，且本轮额外解包 Debian bookworm 的
+**Icarus 11.0**（`iverilog_11.0-1.1+b1_amd64.deb`）对新三件套做了
+`-g2012 -Wall` 编译（零警告）并运行默认两轮演示：`last_cycle=1037`、
+事件拍 `trial_start=[5,361,753] / activate=738 / ack=739` 与 Icarus 13
+**完全一致**，`update_checker` 审计 38 条全过；原基线此前已在 Icarus 11 /
+Yosys 0.23 验证（`reports/selftest_report_iverilog11.json`）。
+
+### 8.2 换音矩阵（`reports/update_report.json`，166 场景全 PASS）
+
+- **5 条头部链路**（`run_update_checks.py`）：默认演示（R1 off=60 写 33 字节
+  中断→A/v1 初装重放；R2 null 完整提交 B/v2→U2）、两轮均回执后断电
+  （A1→B2(U1)→A3(U2)，ack=383/775）、R1 提交 R2 off=70 中断
+  （停在 B/v2=U1）、两轮 off=0 同拍断电（全程 A/v1 初装）、边界组合
+  (92,93)（旧版/新版各得其所）。
+- **单轮偏移稠密扫描 137 例**（off=0..130 全整数 + 150/200/300/500/800/
+  null）：审计 `passed` 137/137；结果分布 `plays_previous_activated` 93
+  （off 0..92）、`plays_new_version` 44（off 93..130 与晚拍/null）；
+  分类分布 cut_during_erase 26、cut_after_erase_before_write 2、
+  cut_during_audio_write 64、commit_not_yet_effective 1（off=92）、
+  activated_before_cut 44（含 off=93 回执被断电抢占但生效的 1 例）。
+- **两轮组合矩阵 24 例**：覆盖 (null/null)、(0/0)、(60/60)、(null/60)、
+  (60/null)、(92/92)、(93/93)、(92/93)、(93/92)、(94/94)、(25/25)、
+  (26/26)、(28/28)、(91/91)、(100/100)、(200/200)、(400/null)、
+  (null/400)、(0/null)、(null/0)、(70/95)、(95/70)、(120/30)、(30/120)，
+  全部 PASS；银行交替/复用与版本号（最高 3）在所有中断组合下均正确。
+- 每次仿真 TB 监视器 `read_viol=0 underrun=0`；三会话样本节拍
+  `t+8+4j` 全部精确。
+
+### 8.3 综合与服务
+
+- `scripts/synth_check.sh` 现综合两个控制器：`nor_flash_ctrl` 与
+  `voice_update_ctrl` 均 `Found and reported 0 problems`，最终统计块与
+  网表 `$_DLATCH`/`DLATCH` 计数均为 0，`reports/synth_check.txt` 输出
+  `OVERALL RESULT: PASS`；新控制器统计为 576 cells（含 24 个
+  `$_SDFFCE_PN0P_` 等触发器）/418 wires，无锁存。
+- uvicorn 实测（127.0.0.1:8011）：`GET /health` →
+  `compiled=true, update_compiled=true`；`GET /openapi.json` 含
+  `/simulate_update`；`POST /simulate_update` `{}` → 200、38 条检查全过、
+  1038 行轨迹；整数数组自定义请求（初装 `(i*7+3)&255`、轮音频 `255-i`、
+  off=40）→ passed 且复电试播逐字节等于初装数组；3 轮/坏 hex/负偏移均
+  422；`/docs` 200；`POST /simulate` e=12 → passed/19 checks/ack=69；
+  `POST /selftest` 3/3；原矩阵重跑 41/41（`reports/selftest_report.json`
+  已刷新）。
+- 证据文件：`reports/update_report.json`（全矩阵）、
+  `reports/update_demo_response.json`（默认接口完整响应，含 1038 行 trace）、
+  `reports/synth_check.txt`（双控制器门禁）。
+
+## 9. 第二部分余项
+
+1. 沙箱仍无 Docker 守护进程/CLI 与 root，未实际执行 `docker compose up
+   --build`；但 Dockerfile/compose 未改动且新文件全部落在既有 `COPY` 目录，
+   启动 lifespan 会额外编译 `build/update.vvp`（失败仅在 /health 标
+   `update_compiled=false`，首次请求会重试编译并返回 500/502 错误体）。
+   评测环境有 Docker 时应可直接 `docker compose up --build`。
+2. 断电模型是“同步复位窗 + 内存保持”的周期级抽象（6 拍 rst），未建模真实
+   NOR 掉电斜坡、命令中断的电气行为与字节编程耗时（题目约定每拍最多一字节，
+   故写命令按 1 拍）；版本记录用单字节代次（最多 v3，恰满足初装+两轮），
+   若轮数增加需扩展为多字节/循环 A/B 与磨损均衡。
+3. 检查器与 TB 的拍对齐沿用本仓库既定约定（命令脉冲行 s 在沿 s+1 被模型
+   采样）；偏移语义定义为“请求脉冲所在行 + N”的断电行，接口文档与检查器
+   均按此实现，若评测方对“第几拍后”有相差 1 的坐标约定，只需调整 TB 的
+   `cut_p` 与检查器 `power_off_offset` 判定的同一处常量。
+

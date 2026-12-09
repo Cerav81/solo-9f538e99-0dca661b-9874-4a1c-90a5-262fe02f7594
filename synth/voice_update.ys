@@ -1,0 +1,16 @@
+# synth/voice_update.ys - synthesize the prompt-replacement / power-on
+# version-selection controller only (the flash cycle model and TB are
+# simulation-only). Run from the repository root:
+#   yosys -s synth/voice_update.ys
+# The companion scripts/synth_check.sh fails if any latch cell remains.
+
+read_verilog -sv -I rtl rtl/voice_update_ctrl.v
+hierarchy -top voice_update_ctrl
+synth -top voice_update_ctrl -flatten
+
+# Structural checks.
+check
+stat
+
+# Emit the synthesized netlist for inspection.
+write_verilog -noattr build/voice_update_ctrl_synth.v
