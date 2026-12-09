@@ -1,0 +1,21 @@
+services:
+  nor-voice-board:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: nor-voice-board:1.0
+    container_name: nor-voice-board
+    ports:
+      - "8000:8000"
+    environment:
+      # Allow overriding tool locations if the image layout changes.
+      IVERILOG_BIN: /usr/bin/iverilog
+      VVP_BIN: /usr/bin/vvp
+      YOSYS_BIN: /usr/bin/yosys
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s

@@ -1,0 +1,15 @@
+# synth/nor_ctrl.ys - synthesize the controller only (the flash model is a
+# simulation-only cycle model). Run from the repository root:
+#   yosys -s synth/nor_ctrl.ys
+# The companion scripts/synth_check.sh fails if any latch cell remains.
+
+read_verilog -sv -I rtl rtl/nor_flash_ctrl.v
+hierarchy -top nor_flash_ctrl
+synth -top nor_flash_ctrl -flatten
+
+# Structural checks.
+check
+stat
+
+# Emit the synthesized netlist for inspection.
+write_verilog -noattr build/nor_flash_ctrl_synth.v

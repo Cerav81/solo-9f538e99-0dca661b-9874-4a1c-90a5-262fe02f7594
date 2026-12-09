@@ -1,0 +1,18 @@
+# Generated simulation / synthesis artifacts
+build/
+*.vvp
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local toolchains (if installed inside the repo)
+.tools/
+
+# OS / editor
+.DS_Store
+*.swp

@@ -1,0 +1,1208 @@
+{
+  "headline": {
+    "suite": "headline",
+    "elapsed_s": 1.48,
+    "all_passed": true,
+    "cases": [
+      {
+        "name": "same_beat_request_e0",
+        "title": "Playback start and erase request on beat 0",
+        "erase_req_cycle": 0,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          60
+        ],
+        "ack_latency": 60,
+        "edone_cycles": [
+          59
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=0 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "erase_during_playback_e12",
+        "title": "Erase request at beat 12 while samples are streaming",
+        "erase_req_cycle": 12,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "reset_mid_round_r45",
+        "title": "Synchronous reset at beat 45 cancels playback and erase",
+        "erase_req_cycle": 12,
+        "reset_cycle": 45,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 10,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [
+          21,
+          37
+        ],
+        "res_cycles": [
+          28,
+          44
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=45 samples=10 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      }
+    ]
+  },
+  "matrix": {
+    "suite": "matrix",
+    "elapsed_s": 20.15,
+    "total_cases": 41,
+    "failed_cases": [],
+    "all_passed": true,
+    "ack_latency_min": 57,
+    "ack_latency_max": 60,
+    "cases": [
+      {
+        "name": "e00_no_reset",
+        "erase_req_cycle": 0,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          60
+        ],
+        "ack_latency": 60,
+        "edone_cycles": [
+          59
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=0 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e01_no_reset",
+        "erase_req_cycle": 1,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          60
+        ],
+        "ack_latency": 59,
+        "edone_cycles": [
+          59
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=1 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e02_no_reset",
+        "erase_req_cycle": 2,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          60
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          59
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=2 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e03_no_reset",
+        "erase_req_cycle": 3,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          60
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          59
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=3 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e04_no_reset",
+        "erase_req_cycle": 4,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          61
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          60
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=4 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e05_no_reset",
+        "erase_req_cycle": 5,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          62
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          61
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=5 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e06_no_reset",
+        "erase_req_cycle": 6,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          63
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          62
+        ],
+        "sus_cycles": [
+          13,
+          29,
+          45
+        ],
+        "res_cycles": [
+          20,
+          36,
+          52
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=6 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e07_no_reset",
+        "erase_req_cycle": 7,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          65
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          64
+        ],
+        "sus_cycles": [
+          17,
+          33,
+          49
+        ],
+        "res_cycles": [
+          24,
+          40,
+          56
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=7 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e08_no_reset",
+        "erase_req_cycle": 8,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          65
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          64
+        ],
+        "sus_cycles": [
+          17,
+          33,
+          49
+        ],
+        "res_cycles": [
+          24,
+          40,
+          56
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=8 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e09_no_reset",
+        "erase_req_cycle": 9,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          66
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          65
+        ],
+        "sus_cycles": [
+          17,
+          33,
+          49
+        ],
+        "res_cycles": [
+          24,
+          40,
+          56
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=9 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e10_no_reset",
+        "erase_req_cycle": 10,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          67
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          66
+        ],
+        "sus_cycles": [
+          17,
+          33,
+          49
+        ],
+        "res_cycles": [
+          24,
+          40,
+          56
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=10 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e11_no_reset",
+        "erase_req_cycle": 11,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=11 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_no_reset",
+        "erase_req_cycle": 12,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e13_no_reset",
+        "erase_req_cycle": 13,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          70
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          69
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=13 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e14_no_reset",
+        "erase_req_cycle": 14,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          71
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          70
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=14 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e15_no_reset",
+        "erase_req_cycle": 15,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          73
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          72
+        ],
+        "sus_cycles": [
+          25,
+          41,
+          57
+        ],
+        "res_cycles": [
+          32,
+          48,
+          64
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=15 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e16_no_reset",
+        "erase_req_cycle": 16,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          73
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          72
+        ],
+        "sus_cycles": [
+          25,
+          41,
+          57
+        ],
+        "res_cycles": [
+          32,
+          48,
+          64
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=16 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e17_no_reset",
+        "erase_req_cycle": 17,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          74
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          73
+        ],
+        "sus_cycles": [
+          25,
+          41,
+          57
+        ],
+        "res_cycles": [
+          32,
+          48,
+          64
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=17 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e18_no_reset",
+        "erase_req_cycle": 18,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          75
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          74
+        ],
+        "sus_cycles": [
+          25,
+          41,
+          57
+        ],
+        "res_cycles": [
+          32,
+          48,
+          64
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=18 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e19_no_reset",
+        "erase_req_cycle": 19,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          77
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          76
+        ],
+        "sus_cycles": [
+          29,
+          45,
+          61
+        ],
+        "res_cycles": [
+          36,
+          52,
+          68
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=19 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e20_no_reset",
+        "erase_req_cycle": 20,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          77
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          76
+        ],
+        "sus_cycles": [
+          29,
+          45,
+          61
+        ],
+        "res_cycles": [
+          36,
+          52,
+          68
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=20 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e21_no_reset",
+        "erase_req_cycle": 21,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          78
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          77
+        ],
+        "sus_cycles": [
+          29,
+          45,
+          61
+        ],
+        "res_cycles": [
+          36,
+          52,
+          68
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=21 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e22_no_reset",
+        "erase_req_cycle": 22,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          79
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          78
+        ],
+        "sus_cycles": [
+          29,
+          45,
+          61
+        ],
+        "res_cycles": [
+          36,
+          52,
+          68
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=22 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e23_no_reset",
+        "erase_req_cycle": 23,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          81
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          80
+        ],
+        "sus_cycles": [
+          33,
+          49,
+          65
+        ],
+        "res_cycles": [
+          40,
+          56,
+          72
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=23 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e24_no_reset",
+        "erase_req_cycle": 24,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          81
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          80
+        ],
+        "sus_cycles": [
+          33,
+          49,
+          65
+        ],
+        "res_cycles": [
+          40,
+          56,
+          72
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=24 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e25_no_reset",
+        "erase_req_cycle": 25,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          82
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          81
+        ],
+        "sus_cycles": [
+          33,
+          49,
+          65
+        ],
+        "res_cycles": [
+          40,
+          56,
+          72
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=25 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e26_no_reset",
+        "erase_req_cycle": 26,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          83
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          82
+        ],
+        "sus_cycles": [
+          33,
+          49,
+          65
+        ],
+        "res_cycles": [
+          40,
+          56,
+          72
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=26 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e27_no_reset",
+        "erase_req_cycle": 27,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          85
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          84
+        ],
+        "sus_cycles": [
+          37,
+          53,
+          69
+        ],
+        "res_cycles": [
+          44,
+          60,
+          76
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=27 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e28_no_reset",
+        "erase_req_cycle": 28,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          85
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          84
+        ],
+        "sus_cycles": [
+          37,
+          53,
+          69
+        ],
+        "res_cycles": [
+          44,
+          60,
+          76
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=28 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e29_no_reset",
+        "erase_req_cycle": 29,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          86
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          85
+        ],
+        "sus_cycles": [
+          37,
+          53,
+          69
+        ],
+        "res_cycles": [
+          44,
+          60,
+          76
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=29 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e30_no_reset",
+        "erase_req_cycle": 30,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          87
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          86
+        ],
+        "sus_cycles": [
+          37,
+          53,
+          69
+        ],
+        "res_cycles": [
+          44,
+          60,
+          76
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=30 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e31_no_reset",
+        "erase_req_cycle": 31,
+        "reset_cycle": null,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          89
+        ],
+        "ack_latency": 58,
+        "edone_cycles": [
+          88
+        ],
+        "sus_cycles": [
+          41,
+          57,
+          73
+        ],
+        "res_cycles": [
+          48,
+          64,
+          80
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=31 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r8",
+        "erase_req_cycle": 12,
+        "reset_cycle": 8,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 0,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [],
+        "res_cycles": [],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=8 samples=0 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r20",
+        "erase_req_cycle": 12,
+        "reset_cycle": 20,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 3,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [],
+        "res_cycles": [],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=20 samples=3 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r40",
+        "erase_req_cycle": 12,
+        "reset_cycle": 40,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 8,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [
+          21,
+          37
+        ],
+        "res_cycles": [
+          28
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=40 samples=8 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r45",
+        "erase_req_cycle": 12,
+        "reset_cycle": 45,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 10,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [
+          21,
+          37
+        ],
+        "res_cycles": [
+          28,
+          44
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=45 samples=10 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r60",
+        "erase_req_cycle": 12,
+        "reset_cycle": 60,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 13,
+        "ack_cycles": [],
+        "ack_latency": null,
+        "edone_cycles": [],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=60 samples=13 acks=0 edones=0 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r80",
+        "erase_req_cycle": 12,
+        "reset_cycle": 80,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 18,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=80 samples=18 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r120",
+        "erase_req_cycle": 12,
+        "reset_cycle": 120,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 28,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=120 samples=28 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r200",
+        "erase_req_cycle": 12,
+        "reset_cycle": 200,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 48,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=200 samples=48 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      },
+      {
+        "name": "e12_reset_r262",
+        "erase_req_cycle": 12,
+        "reset_cycle": 262,
+        "ok": true,
+        "passed": true,
+        "checks_failed": [],
+        "samples": 64,
+        "ack_cycles": [
+          69
+        ],
+        "ack_latency": 57,
+        "edone_cycles": [
+          68
+        ],
+        "sus_cycles": [
+          21,
+          37,
+          53
+        ],
+        "res_cycles": [
+          28,
+          44,
+          60
+        ],
+        "max_fifo_level": 4,
+        "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=262 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+      }
+    ]
+  },
+  "all_passed": true
+}

@@ -1,0 +1,4 @@
+# Pinned to the stack verified end-to-end (Python 3.12).
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4

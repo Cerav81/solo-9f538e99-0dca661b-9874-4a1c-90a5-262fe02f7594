@@ -1,0 +1,18 @@
+Yosys synthesis latch audit
+date: 2026-12-08T19:48:06Z
+yosys: Yosys 0.23 (git sha1 7ce5011c24b)
+log: build/synth.log
+netlist: build/nor_flash_ctrl_synth.v
+latch matches in full log (incl. 'No latch inferred' notes): 0
+latch cells in final stat block: 0
+latch matches in synthesized netlist: 0
+check pass: Found and reported 0 problems. Found and reported 0 problems. Found and reported 0 problems. 
+RESULT: PASS - no latches inferred; controller is fully synchronous.
+
+--- cell statistics ---
+   Number of wires:                314
+   Number of public wires:          40
+   Number of cells:                401
+   Number of wires:                314
+   Number of public wires:          40
+   Number of cells:                401

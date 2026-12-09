@@ -1,0 +1,12 @@
+.git
+.gitignore
+build/
+reports/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+*.log

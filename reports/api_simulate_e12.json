@@ -1,0 +1,632 @@
+{
+  "request": {
+    "audio": "<64 bytes pattern>",
+    "erase_req_cycle": 12
+  },
+  "passed": true,
+  "summary": {
+    "cycles": 321,
+    "samples_total": 64,
+    "reads_total": 64,
+    "request_cycle": 12,
+    "reset_cycle": null,
+    "ers_cycles": [
+      13
+    ],
+    "sus_cycles": [
+      21,
+      37,
+      53
+    ],
+    "res_cycles": [
+      28,
+      44,
+      60
+    ],
+    "edone_cycles": [
+      68
+    ],
+    "ack_cycles": [
+      69
+    ],
+    "ack_latency": 57,
+    "fstate_transitions": [
+      {
+        "cycle": 0,
+        "fstate": 0,
+        "ework": 0,
+        "segwork": 0
+      },
+      {
+        "cycle": 14,
+        "fstate": 1,
+        "ework": 0,
+        "segwork": 0
+      },
+      {
+        "cycle": 22,
+        "fstate": 2,
+        "ework": 7,
+        "segwork": 7
+      },
+      {
+        "cycle": 24,
+        "fstate": 3,
+        "ework": 7,
+        "segwork": 7
+      },
+      {
+        "cycle": 29,
+        "fstate": 4,
+        "ework": 7,
+        "segwork": 0
+      },
+      {
+        "cycle": 31,
+        "fstate": 1,
+        "ework": 7,
+        "segwork": 0
+      },
+      {
+        "cycle": 38,
+        "fstate": 2,
+        "ework": 13,
+        "segwork": 6
+      },
+      {
+        "cycle": 40,
+        "fstate": 3,
+        "ework": 13,
+        "segwork": 6
+      },
+      {
+        "cycle": 45,
+        "fstate": 4,
+        "ework": 13,
+        "segwork": 0
+      },
+      {
+        "cycle": 47,
+        "fstate": 1,
+        "ework": 13,
+        "segwork": 0
+      },
+      {
+        "cycle": 54,
+        "fstate": 2,
+        "ework": 19,
+        "segwork": 6
+      },
+      {
+        "cycle": 56,
+        "fstate": 3,
+        "ework": 19,
+        "segwork": 6
+      },
+      {
+        "cycle": 61,
+        "fstate": 4,
+        "ework": 19,
+        "segwork": 0
+      },
+      {
+        "cycle": 63,
+        "fstate": 1,
+        "ework": 19,
+        "segwork": 0
+      },
+      {
+        "cycle": 68,
+        "fstate": 0,
+        "ework": 24,
+        "segwork": 5
+      }
+    ],
+    "max_fifo_level": 4
+  },
+  "checks": [
+    {
+      "id": "req_window",
+      "title": "Erase request is a single pulse at the requested beat in [0,31]",
+      "ok": true,
+      "detail": "request pulses=[12], requested=12"
+    },
+    {
+      "id": "start_beat0",
+      "title": "Playback start pulse at beat 0",
+      "ok": true,
+      "detail": "start pulses=[0]"
+    },
+    {
+      "id": "sample_schedule",
+      "title": "64 samples at beats 8+4j (first at 8, then every 4)",
+      "ok": true,
+      "detail": "got 64 samples; mismatches=[]"
+    },
+    {
+      "id": "sample_data",
+      "title": "Output samples equal the supplied 64 prompt bytes in order",
+      "ok": true,
+      "detail": "data mismatches=[]"
+    },
+    {
+      "id": "play_done",
+      "title": "play_done asserted after the last sample",
+      "ok": true,
+      "detail": "play_done rows=[260, 261, 262]"
+    },
+    {
+      "id": "fifo_depth",
+      "title": "Read-ahead FIFO level never exceeds 4",
+      "ok": true,
+      "detail": "cycles above depth=[]"
+    },
+    {
+      "id": "no_underrun",
+      "title": "No output-slot underrun / FIFO overflow flag",
+      "ok": true,
+      "detail": "underrun flag rows=[]"
+    },
+    {
+      "id": "read_state_gate",
+      "title": "Reads only in idle or erase-suspended flash state",
+      "ok": true,
+      "detail": "illegal read beats=[]"
+    },
+    {
+      "id": "read_address_sequence",
+      "title": "Exactly 64 consecutive prompt byte addresses 0x0..0x3f, one per read beat",
+      "ok": true,
+      "detail": "read beats=64; first addrs=['0x0', '0x1', '0x2', '0x3', '0x4', '0x5']; bad=[]"
+    },
+    {
+      "id": "read_data_matches_audio",
+      "title": "Every read beat returns the matching flash byte",
+      "ok": true,
+      "detail": "mismatches=[]"
+    },
+    {
+      "id": "single_ers",
+      "title": "Exactly one erase-start command, targeting the log sector",
+      "ok": true,
+      "detail": "ers cycles=[13]; addrs=['0x100000']"
+    },
+    {
+      "id": "min_segment_4",
+      "title": "Suspend accepted only after >=4 erase beats since start/resume",
+      "ok": true,
+      "detail": "violations=[]; episodes=[{'sus_pulse': 21, 'accepted': True, 'segwork_at_pulse': 7}, {'sus_pulse': 37, 'accepted': True, 'segwork_at_pulse': 6}, {'sus_pulse': 53, 'accepted': True, 'segwork_at_pulse': 6}]"
+    },
+    {
+      "id": "suspend_resume_2beats",
+      "title": "Suspend and resume transitions each last exactly 2 beats",
+      "ok": true,
+      "detail": "SUSW runs=[(22, 23), (38, 39), (54, 55)] bad=[]; RESW runs=[(29, 30), (45, 46), (61, 62)] bad=[]"
+    },
+    {
+      "id": "no_read_during_erase_transitions",
+      "title": "No read accepted during erase/suspend/resume",
+      "ok": true,
+      "detail": "blocked-state reads=[]"
+    },
+    {
+      "id": "erase_work_24",
+      "title": "Erase accumulates exactly 24 work beats and reaches 24 at done",
+      "ok": true,
+      "detail": "max ework=24; edone cycles=[68]; monotone=True"
+    },
+    {
+      "id": "seg_counter_restarts",
+      "title": "Segment work counter restarts after each resume",
+      "ok": true,
+      "detail": "res pulses=[28, 44, 60]; reset-not-seen=[]"
+    },
+    {
+      "id": "single_ack",
+      "title": "Exactly one completion receipt",
+      "ok": true,
+      "detail": "ack cycles=[69]"
+    },
+    {
+      "id": "ack_after_done",
+      "title": "Receipt is raised only after erase completion",
+      "ok": true,
+      "detail": "edone=[68]; ack=69"
+    },
+    {
+      "id": "ack_deadline_64",
+      "title": "Receipt within 64 beats after the request",
+      "ok": true,
+      "detail": "request=12, ack=69, latency=57 beats (limit 64)"
+    }
+  ],
+  "samples": [
+    {
+      "idx": 0,
+      "cycle": 8,
+      "data": 64,
+      "hex": "40"
+    },
+    {
+      "idx": 1,
+      "cycle": 12,
+      "data": 77,
+      "hex": "4d"
+    },
+    {
+      "idx": 2,
+      "cycle": 16,
+      "data": 90,
+      "hex": "5a"
+    },
+    {
+      "idx": 3,
+      "cycle": 20,
+      "data": 103,
+      "hex": "67"
+    },
+    {
+      "idx": 4,
+      "cycle": 24,
+      "data": 116,
+      "hex": "74"
+    },
+    {
+      "idx": 5,
+      "cycle": 28,
+      "data": 129,
+      "hex": "81"
+    },
+    {
+      "idx": 6,
+      "cycle": 32,
+      "data": 142,
+      "hex": "8e"
+    },
+    {
+      "idx": 7,
+      "cycle": 36,
+      "data": 155,
+      "hex": "9b"
+    },
+    {
+      "idx": 8,
+      "cycle": 40,
+      "data": 168,
+      "hex": "a8"
+    },
+    {
+      "idx": 9,
+      "cycle": 44,
+      "data": 181,
+      "hex": "b5"
+    },
+    {
+      "idx": 10,
+      "cycle": 48,
+      "data": 194,
+      "hex": "c2"
+    },
+    {
+      "idx": 11,
+      "cycle": 52,
+      "data": 207,
+      "hex": "cf"
+    },
+    {
+      "idx": 12,
+      "cycle": 56,
+      "data": 220,
+      "hex": "dc"
+    },
+    {
+      "idx": 13,
+      "cycle": 60,
+      "data": 233,
+      "hex": "e9"
+    },
+    {
+      "idx": 14,
+      "cycle": 64,
+      "data": 246,
+      "hex": "f6"
+    },
+    {
+      "idx": 15,
+      "cycle": 68,
+      "data": 3,
+      "hex": "03"
+    },
+    {
+      "idx": 16,
+      "cycle": 72,
+      "data": 16,
+      "hex": "10"
+    },
+    {
+      "idx": 17,
+      "cycle": 76,
+      "data": 29,
+      "hex": "1d"
+    },
+    {
+      "idx": 18,
+      "cycle": 80,
+      "data": 42,
+      "hex": "2a"
+    },
+    {
+      "idx": 19,
+      "cycle": 84,
+      "data": 55,
+      "hex": "37"
+    },
+    {
+      "idx": 20,
+      "cycle": 88,
+      "data": 68,
+      "hex": "44"
+    },
+    {
+      "idx": 21,
+      "cycle": 92,
+      "data": 81,
+      "hex": "51"
+    },
+    {
+      "idx": 22,
+      "cycle": 96,
+      "data": 94,
+      "hex": "5e"
+    },
+    {
+      "idx": 23,
+      "cycle": 100,
+      "data": 107,
+      "hex": "6b"
+    },
+    {
+      "idx": 24,
+      "cycle": 104,
+      "data": 120,
+      "hex": "78"
+    },
+    {
+      "idx": 25,
+      "cycle": 108,
+      "data": 133,
+      "hex": "85"
+    },
+    {
+      "idx": 26,
+      "cycle": 112,
+      "data": 146,
+      "hex": "92"
+    },
+    {
+      "idx": 27,
+      "cycle": 116,
+      "data": 159,
+      "hex": "9f"
+    },
+    {
+      "idx": 28,
+      "cycle": 120,
+      "data": 172,
+      "hex": "ac"
+    },
+    {
+      "idx": 29,
+      "cycle": 124,
+      "data": 185,
+      "hex": "b9"
+    },
+    {
+      "idx": 30,
+      "cycle": 128,
+      "data": 198,
+      "hex": "c6"
+    },
+    {
+      "idx": 31,
+      "cycle": 132,
+      "data": 211,
+      "hex": "d3"
+    },
+    {
+      "idx": 32,
+      "cycle": 136,
+      "data": 224,
+      "hex": "e0"
+    },
+    {
+      "idx": 33,
+      "cycle": 140,
+      "data": 237,
+      "hex": "ed"
+    },
+    {
+      "idx": 34,
+      "cycle": 144,
+      "data": 250,
+      "hex": "fa"
+    },
+    {
+      "idx": 35,
+      "cycle": 148,
+      "data": 7,
+      "hex": "07"
+    },
+    {
+      "idx": 36,
+      "cycle": 152,
+      "data": 20,
+      "hex": "14"
+    },
+    {
+      "idx": 37,
+      "cycle": 156,
+      "data": 33,
+      "hex": "21"
+    },
+    {
+      "idx": 38,
+      "cycle": 160,
+      "data": 46,
+      "hex": "2e"
+    },
+    {
+      "idx": 39,
+      "cycle": 164,
+      "data": 59,
+      "hex": "3b"
+    },
+    {
+      "idx": 40,
+      "cycle": 168,
+      "data": 72,
+      "hex": "48"
+    },
+    {
+      "idx": 41,
+      "cycle": 172,
+      "data": 85,
+      "hex": "55"
+    },
+    {
+      "idx": 42,
+      "cycle": 176,
+      "data": 98,
+      "hex": "62"
+    },
+    {
+      "idx": 43,
+      "cycle": 180,
+      "data": 111,
+      "hex": "6f"
+    },
+    {
+      "idx": 44,
+      "cycle": 184,
+      "data": 124,
+      "hex": "7c"
+    },
+    {
+      "idx": 45,
+      "cycle": 188,
+      "data": 137,
+      "hex": "89"
+    },
+    {
+      "idx": 46,
+      "cycle": 192,
+      "data": 150,
+      "hex": "96"
+    },
+    {
+      "idx": 47,
+      "cycle": 196,
+      "data": 163,
+      "hex": "a3"
+    },
+    {
+      "idx": 48,
+      "cycle": 200,
+      "data": 176,
+      "hex": "b0"
+    },
+    {
+      "idx": 49,
+      "cycle": 204,
+      "data": 189,
+      "hex": "bd"
+    },
+    {
+      "idx": 50,
+      "cycle": 208,
+      "data": 202,
+      "hex": "ca"
+    },
+    {
+      "idx": 51,
+      "cycle": 212,
+      "data": 215,
+      "hex": "d7"
+    },
+    {
+      "idx": 52,
+      "cycle": 216,
+      "data": 228,
+      "hex": "e4"
+    },
+    {
+      "idx": 53,
+      "cycle": 220,
+      "data": 241,
+      "hex": "f1"
+    },
+    {
+      "idx": 54,
+      "cycle": 224,
+      "data": 254,
+      "hex": "fe"
+    },
+    {
+      "idx": 55,
+      "cycle": 228,
+      "data": 11,
+      "hex": "0b"
+    },
+    {
+      "idx": 56,
+      "cycle": 232,
+      "data": 24,
+      "hex": "18"
+    },
+    {
+      "idx": 57,
+      "cycle": 236,
+      "data": 37,
+      "hex": "25"
+    },
+    {
+      "idx": 58,
+      "cycle": 240,
+      "data": 50,
+      "hex": "32"
+    },
+    {
+      "idx": 59,
+      "cycle": 244,
+      "data": 63,
+      "hex": "3f"
+    },
+    {
+      "idx": 60,
+      "cycle": 248,
+      "data": 76,
+      "hex": "4c"
+    },
+    {
+      "idx": 61,
+      "cycle": 252,
+      "data": 89,
+      "hex": "59"
+    },
+    {
+      "idx": 62,
+      "cycle": 256,
+      "data": 102,
+      "hex": "66"
+    },
+    {
+      "idx": 63,
+      "cycle": 260,
+      "data": 115,
+      "hex": "73"
+    }
+  ],
+  "reads_count": 64,
+  "trace_rows": 321,
+  "tb_summary": "TB_SUMMARY erase_cyc=12 reset_cyc=-1 samples=64 acks=1 edones=1 read_viol=0 underrun_flags=0"
+}
